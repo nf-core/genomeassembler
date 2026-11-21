@@ -23,22 +23,22 @@
                     },
                     "fairbioheaders/combine": {
                         "branch": "master",
-                        "git_sha": "8faff34023b16ecdc41b02bac42989834075e3f1",
+                        "git_sha": "def10bc21ae4952973f9e07952fc899aa060dfc5",
                         "installed_by": ["modules"]
                     },
                     "fairbioheaders/convert": {
                         "branch": "master",
-                        "git_sha": "4dc3bc54779d6caf3a47d49f37811e651fa2700a",
+                        "git_sha": "def10bc21ae4952973f9e07952fc899aa060dfc5",
                         "installed_by": ["modules"]
                     },
                     "fairbioheaders/validate": {
                         "branch": "master",
-                        "git_sha": "8faff34023b16ecdc41b02bac42989834075e3f1",
+                        "git_sha": "def10bc21ae4952973f9e07952fc899aa060dfc5",
                         "installed_by": ["modules"]
                     },
                     "fairbioheaders/verify": {
                         "branch": "master",
-                        "git_sha": "6fb4f8f1f3f70a34a1f0efdc84729c5dacbc33e5",
+                        "git_sha": "def10bc21ae4952973f9e07952fc899aa060dfc5",
                         "installed_by": ["modules"]
                     },
                     "fastp": {
