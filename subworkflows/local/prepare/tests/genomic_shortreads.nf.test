@@ -1,0 +1,59 @@
+nextflow_workflow {
+    name "Genomic short reads in read preparation"
+    script "../main.nf"
+    workflow "PREPARE"
+    tag "pipeline"
+    tag "prepare"
+    tag "genomic_shortreads"
+
+    test("A paired Arabidopsis subset is trimmed and returned in mate order") {
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                def data = file(params.pipelines_testdata_base_path).resolve('A_thaliana_Col-0_2mb')
+                def mates = tuple(data.resolve('SR_Col-0_test_data_1.fastq.gz'),
+                                  data.resolve('SR_Col-0_test_data_2.fastq.gz'))
+                input[0] = channel.value(mates)
+                    .splitFastq(pe: true, by: 1_000, limit: 1_000, file: true, compress: true)
+                    .map { r1, r2 -> [meta: [
+                        id: 'col0', assembly: data.resolve('Col-CEN_v1.2.Chr1_5MB-7MB.fasta.gz'),
+                        qc_reads: 'ont', jellyfish: false, use_short_reads: true, paired: true,
+                        shortread_trim: true, shortread_F: r1, shortread_R: r2
+                    ]] }
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.ch_main.size() == 1
+            def sample = workflow.out.ch_main[0].meta
+            assert sample.id == 'col0'
+            def reads = sample.shortreads.collect { path(it) }
+            assert reads.collect { it.getFileName().toString() } ==
+                ['col0_R1.fastp.fastq.gz', 'col0_R2.fastp.fastq.gz']
+            assert workflow.out.fastp_json_reports.size() == 1
+            def report = new groovy.json.JsonSlurper().parse(path(workflow.out.fastp_json_reports[0][1]).toFile())
+            def before = [report.read1_before_filtering, report.read2_before_filtering]
+            def counts = before*.total_reads
+            assert counts == [1_000, 1_000]
+            // Both mates have the same read count. Their raw Q30 counts distinguish their order.
+            def q30 = before*.q30_bases
+            assert q30 == [95_562, 94_005]
+            def retained = report.read1_after_filtering.total_reads
+            def reverseRetained = report.read2_after_filtering.total_reads
+            assert retained in 1..1_000
+            assert retained == reverseRetained
+            def ids = reads.collect { mate ->
+                def lines = mate.linesGzip
+                def lineCount = lines.size()
+                assert lineCount == 4 * retained
+                (0..<retained).collect { i -> lines[4 * i].tokenize()[0] }
+            }
+            def mismatches = (0..<retained).count { i -> ids[0][i] != ids[1][i] }
+            assert mismatches == 0
+        }
+    }
+}
