@@ -1,6 +1,6 @@
 include { sampleId } from '../../../modules/local/fhr/upstream/modules/utils/main'
 include { FHR_FINALIZE } from '../../../modules/local/fhr/finalize/main'
-include { FHR_PREPARE_SEQUENCE } from '../../../modules/local/fhr/prepare_sequence/main'
+include { HTSLIB_BGZIPTABIX as FHR_DECOMPRESS } from '../../../modules/nf-core/htslib/bgziptabix/main'
 include { FHR_WRITE_JSON } from '../../../modules/local/fhr/upstream/modules/create_json/main'
 include { FAIRBIOHEADERS_COMBINE } from '../../../modules/nf-core/fairbioheaders/combine/main'
 include { FAIRBIOHEADERS_VERIFY } from '../../../modules/nf-core/fairbioheaders/verify/main'
@@ -9,15 +9,16 @@ include { FAIRBIOHEADERS_VALIDATE } from '../../../modules/nf-core/fairbioheader
 
 workflow FHR_EXPORT {
     take:
-    records // tuple(meta, FHR fields map, assembly path)
+    assemblies // tuple(meta, FHR fields map, assembly path)
 
     main:
     // Parallel scaffolding paths can repeat the same sample/stage record.
-    unique_records = records.unique { meta, fields, assembly -> meta.id }
-    FHR_PREPARE_SEQUENCE(unique_records)
-    sequences = FHR_PREPARE_SEQUENCE.out.sequence.map { meta, fields, fasta ->
-        tuple(meta + [fhr_sequence_bytes: fasta.size()], fields, fasta)
-    }
+    unique_assemblies = assemblies.unique { meta, _fields, _assembly -> meta.id }
+    FHR_DECOMPRESS(unique_assemblies.map { meta, _fields, assembly -> tuple(meta, assembly, [], []) }, 'decompress', false, 'fasta')
+    sequences = FHR_DECOMPRESS.out.output
+        .map { meta, fasta -> tuple(meta.id, meta, fasta) }
+        .join(unique_assemblies.map { meta, fields, _assembly -> tuple(meta.id, fields) }, failOnDuplicate: true, failOnMismatch: true)
+        .map { _id, meta, fasta, fields -> tuple(meta + [fhr_sequence_bytes: fasta.size()], fields, fasta) }
     // Attachment computes the checksum before validating metadata. No placeholder
     // checksum is required in the user's config or exposed as a validated output.
     FHR_WRITE_JSON(sequences.map { meta, fields, fasta -> tuple(meta, fields) })

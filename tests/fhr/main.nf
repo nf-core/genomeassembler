@@ -22,10 +22,10 @@ workflow TEST_FHR_EXPORT {
 
     def meta = [id: 'alpha-hap1', source_sample: 'alpha', strategy: 'single', assembler_hifi: 'hifiasm', assembly: plain, polished: [polished_dorado: compressed], scaffolds: [ragtag: compressed]]
     def alternate_meta = meta + [scaffolds: [ragtag: alternate]]
-    records = mode == 'disabled'
+    assemblies = mode == 'disabled'
         ? channel.empty()
         : channel.of(meta, alternate_meta, meta).flatMap { row -> assemblyOutputs(row) }.map { row, stage, assembly, subdir -> fhrRecord(row, stage, assembly, config) }
-    FHR_EXPORT(records)
+    FHR_EXPORT(assemblies)
 
     emit:
     sequence = FHR_EXPORT.out.sequence

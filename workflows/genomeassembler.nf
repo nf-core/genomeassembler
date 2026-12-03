@@ -302,6 +302,4 @@ workflow GENOMEASSEMBLER {
 
     emit:
     _report
-    fhr_yaml = FHR_EXPORT.out.yaml
-    fhr_fasta = FHR_EXPORT.out.sequence
 }

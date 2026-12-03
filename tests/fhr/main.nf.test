@@ -30,6 +30,7 @@ nextflow_workflow {
             assert stages.toSet().size() == 4
 
             def sequenceBodies = []
+            def publishedPairs = []
             workflow.out.sequence.each { meta, fasta ->
                 def folder = new File(outputDir.toString(), "alpha-hap1/fhr/${meta.stage}")
                 def sequence = new File(folder, "${meta.id}.fhr.fasta").getText('UTF-8')
@@ -39,10 +40,19 @@ nextflow_workflow {
                     .digest(sequence.replaceFirst(/(?m)^;~\s*checksum:[^\r\n]*\r?\n/, '').getBytes('UTF-8'))
                     .encodeBase64().toString()
                 assert metadata.contains("checksum: ${checksum}")
-                sequenceBodies << sequence.replaceAll(/(?m)^;~[^\r\n]*\r?\n/, '')
+                def body = sequence.replaceAll(/(?m)^;~[^\r\n]*\r?\n/, '')
+                sequenceBodies << body
+                publishedPairs << [
+                    sample: meta.sample,
+                    stage: meta.stage.replaceAll(/scaffold_ragtag-[a-f0-9]{64}/, 'scaffold_ragtag-PATH_DIGEST'),
+                    fasta: "${meta.id}.fhr.fasta".replaceAll(/scaffold_ragtag-[a-f0-9]{64}/, 'scaffold_ragtag-PATH_DIGEST'),
+                    yaml: "${meta.id}.fhr.yaml".replaceAll(/scaffold_ragtag-[a-f0-9]{64}/, 'scaffold_ragtag-PATH_DIGEST'),
+                    sequence: body
+                ]
             }
             assert sequenceBodies.count { it == '>contig1\r\nACGTACGT\r\n' } == 3
             assert sequenceBodies.count { it == '>scaffold1\nTTTTACGT\n' } == 1
+            assert snapshot(publishedPairs.sort { a, b -> (a.stage <=> b.stage) ?: (a.sequence <=> b.sequence) }).match()
         }
     }
 
@@ -82,6 +92,7 @@ nextflow_workflow {
             assert workflow.out.sequence.isEmpty()
             assert workflow.out.yaml.isEmpty()
             assert workflow.trace.succeeded().isEmpty()
+            assert snapshot(workflow.out.sequence, workflow.out.yaml).match()
         }
     }
 }
