@@ -19,6 +19,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [**Scaffolding**](#scaffolding)
 - [**Annotation liftover**](#annotations)
 - [**Quality control**](#quality-control)
+- [**FAIR bioHeaders export**](#fair-bioheaders-export)
 - [**Reporting**](#report)
 
 ## Output structure
@@ -314,6 +315,47 @@ The files in the alignment folder have the following base name structure:
         - `<SampleName>_to_reference.flagstat` number of alignments for each FLAG type
 
 </details>
+
+### FAIR bioHeaders export
+
+Enable optional FHR export with `--fhr_config`; see [metadata configuration](usage.md#fair-bioheaders-export).
+
+For each sample and retained stage:
+
+```text
+results/individual/fhr/initial_assembly/
+    individual-initial_assembly.fhr.yaml
+    individual-initial_assembly.fhr.fasta
+```
+
+Other stages use `polish_pilon`, `polish_medaka`, `polish_dorado`,
+`scaffold_hic`, `scaffold_ragtag`, `scaffold_longstitch` and `scaffold_links`
+when those outputs remain in the final assembly metadata. If a phasing
+integration supplies derived records, they use the derived sample directory.
+Stage IDs follow the existing genomeqc manifest's naming.
+
+Repeated export records sharing a sample and stage identity are deduplicated. RagTag can produce different results from different upstream scaffold paths, so its export stage is `scaffold_ragtag-<SHA-256 of the assembly path>`. Every distinct RagTag path is exported; repeats of the same path share an export identity. Path digests depend on the input path, not sequence contents.
+Ordinary alphanumeric sample IDs retain their names. IDs containing punctuation
+outside letters, digits, dot, underscore and hyphen (or starting with a non-alphanumeric
+character), and IDs longer than 100 characters, are encoded as `fhr-encoded-` followed by the SHA-256 digest of their UTF-8 bytes. This keeps filenames bounded even after stage names and extensions are appended.
+The prefix is reserved: literal IDs starting with it are also encoded, preventing
+collisions. Metadata config keys always use the original samplesheet ID; output
+directories and filenames use the encoded ID when needed.
+
+Compressed FASTA is decompressed without reformatting sequence bytes. The
+combine module attaches metadata and calculates the SHA-512/256 checksum. The
+verify module checks the header and checksum before conversion to YAML. The
+validate module checks the YAML before the pair is published.
+Only validated YAML and annotated FASTA are published. The original pipeline
+assembly is retained unchanged. Intermediates and validation logs stay in the
+Nextflow work directory; converter versions join the pipeline version report.
+
+The YAML checksum refers to the **paired annotated FASTA**, excluding its root
+checksum header line. It is not a checksum of the original compressed assembly
+or of sequence letters alone. Existing FHR header lines are replaced by the
+converter; all other sequence-file bytes are preserved. An invalid config or
+metadata record fails the run. Outputs from other successful records may already
+have been published; run failure does not roll back published files.
 
 ### Report
 
