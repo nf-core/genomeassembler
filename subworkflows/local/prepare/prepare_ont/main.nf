@@ -110,7 +110,7 @@ workflow PREPARE_ONT {
     chopper_reads_out = processFilteredReads(CHOPPER.out.fastq)
 
     chopper_reads_out.dump(tag: "Prepare-ONT chopper output", pretty: true)
- 
+
 
     emit:
     main_out = fastplong_reads_out.mix( chopper_reads_out ).mix( ch_not_to_trim )
