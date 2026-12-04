@@ -124,7 +124,7 @@ def prepareONTReadsAndAdapters(ch_in, trimmer = null) {
     def ch_filt = ch_in.filter { it -> it.meta.trimmer == trimmer }
     return ch_filt
             .filter { it -> it.meta.group }
-            .map { it -> [it.meta, it.meta.group, it.meta.ont_trim, it.meta.ontreads, it.meta.ont_adaptors, it.meta.trimmer_ont_args] }
+            .map { it -> [it.meta, it.meta.group, it.meta.ont_trim, it.meta.ontreads, it.meta.ont_adapters, it.meta.trimmer_ont_args] }
             .groupTuple(by: 1)
             .map {
                 it ->
@@ -136,7 +136,7 @@ def prepareONTReadsAndAdapters(ch_in, trimmer = null) {
                             trimmer_ont_args: it[5][0]
                             ],
                         ontreads: it[3][0],
-                        ont_adaptors: it[4][0]
+                        ont_adapters: it[4][0]
                     ]
             }
             .mix(
@@ -147,7 +147,7 @@ def prepareONTReadsAndAdapters(ch_in, trimmer = null) {
                         [
                             meta: it.meta,
                             ontreads: it.meta.ontreads,
-                            ont_adaptors: it.meta.ont_adaptors,
+                            ont_adapters: it.meta.ont_adapters,
                         ]
                     }
             )
