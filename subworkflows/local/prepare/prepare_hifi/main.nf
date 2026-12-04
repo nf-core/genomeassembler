@@ -9,14 +9,16 @@ workflow PREPARE_HIFI {
 
     main_in.dump(tag: "Prepare-HIFI input")
 
+    ch_not_to_trim = main_in.filter { it -> it.meta.trimmer == "none" }
+
     ch_fastplong_in = prepareHiFiReadsAndAdapters(main_in, "fastplong")
-    ch_chopper_in = prepareHiFiReadsAndAdapters(main_in, "chopper")
+    ch_chopper_in   = prepareHiFiReadsAndAdapters(main_in, "chopper")
+
     // -------------------------------------------------------------------------
     // FASTPLONG
     // -------------------------------------------------------------------------
 
-
-    ch_fastplong_in.reads.dump(tag: "Fastplong HIFI reads in")
+    ch_fastplong_in.reads.dump(tag: "Fastplong HIFI reads in", pretty: true)
 
     FASTPLONG(ch_fastplong_in.reads, ch_fastplong_in.adapters, false, false )
 
@@ -49,10 +51,8 @@ workflow PREPARE_HIFI {
     chopper_reads_out.dump(tag: "Prepare-HIFI chopper output", pretty: true)
 
 
-    ch_filtered_reads = fastplong_reads_out.mix( chopper_reads_out )
-
     emit:
-    main_out                = ch_filtered_reads
+    main_out                = fastplong_reads_out.mix( chopper_reads_out ).mix( ch_not_to_trim )
     fastplong_hifi_reports  = fastplong_json_out
 }
 

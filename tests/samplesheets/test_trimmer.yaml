@@ -32,7 +32,7 @@
   scaffold_hic: false
 
 - sample: test_hifi_flye
-  trimmer: fastplong
+  trimmer: chopper
   strategy: single
   assembler: null
   assembler_ont: null
@@ -76,7 +76,7 @@
   scaffold_hic: false
 
 - sample: test_ont_hifiasm_hic
-  trimmer: fastplong
+  trimmer: none
   strategy: single
   assembler: null
   assembler_ont: hifiasm
@@ -87,7 +87,7 @@
   scaffold_hic: true
 
 - sample: test_hifiasm_flye_hic
-  trimmer: chopper
+  trimmer: none
   strategy: scaffold
   assembler: hifiasm_flye
   assembler_ont: null

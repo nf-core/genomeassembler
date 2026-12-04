@@ -67,8 +67,10 @@ workflow PREPARE_ONT {
 
     ch_collected.dump(tag: "Collected reads mixed with uncollected.")
 
+    ch_not_to_trim = ch_collected.filter { it -> it.meta.trimmer == "none" }
+
     ch_fastplong_in = prepareONTReadsAndAdapters(ch_collected, "fastplong")
-    ch_chopper_in = prepareONTReadsAndAdapters(ch_collected, "chopper")
+    ch_chopper_in   = prepareONTReadsAndAdapters(ch_collected, "chopper")
 
     // -------------------------------------------------------------------------
     // FASTPLONG
@@ -108,11 +110,10 @@ workflow PREPARE_ONT {
     chopper_reads_out = processFilteredReads(CHOPPER.out.fastq)
 
     chopper_reads_out.dump(tag: "Prepare-ONT chopper output", pretty: true)
-
-    ch_filtered_reads = fastplong_reads_out.mix( chopper_reads_out )
+ 
 
     emit:
-    main_out = ch_filtered_reads
+    main_out = fastplong_reads_out.mix( chopper_reads_out ).mix( ch_not_to_trim )
     fastplong_ont_reports = fastplong_json_out
 }
 
