@@ -21,6 +21,26 @@
                         "git_sha": "62ce917fd775aaef732eb82019de069c765adfd3",
                         "installed_by": ["modules"]
                     },
+                    "fairbioheaders/combine": {
+                        "branch": "master",
+                        "git_sha": "def10bc21ae4952973f9e07952fc899aa060dfc5",
+                        "installed_by": ["modules"]
+                    },
+                    "fairbioheaders/convert": {
+                        "branch": "master",
+                        "git_sha": "def10bc21ae4952973f9e07952fc899aa060dfc5",
+                        "installed_by": ["modules"]
+                    },
+                    "fairbioheaders/validate": {
+                        "branch": "master",
+                        "git_sha": "def10bc21ae4952973f9e07952fc899aa060dfc5",
+                        "installed_by": ["modules"]
+                    },
+                    "fairbioheaders/verify": {
+                        "branch": "master",
+                        "git_sha": "def10bc21ae4952973f9e07952fc899aa060dfc5",
+                        "installed_by": ["modules"]
+                    },
                     "fastp": {
                         "branch": "master",
                         "git_sha": "826a9b28d6da61097d60e1923bb8a2e51de3c5b4",

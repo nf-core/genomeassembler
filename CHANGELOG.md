@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [#262](https://github.com/nf-core/genomeassembler/pull/262) Updated to nf-core template version 4.2.1
 
+- [#250](https://github.com/nf-core/genomeassembler/pull/250) Add optional FAIR bioHeaders export for assembly FASTA files and their metadata ([@molikd](https://github.com/molikd) and [@adamjohnwright](https://github.com/adamjohnwright)).
+
 ### `Fixed`
 
 ### `Dependencies`

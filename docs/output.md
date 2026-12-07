@@ -19,6 +19,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [**Scaffolding**](#scaffolding)
 - [**Annotation liftover**](#annotations)
 - [**Quality control**](#quality-control)
+- [**FAIR bioHeaders export**](#fair-bioheaders-export)
 - [**Reporting**](#report)
 
 ## Output structure
@@ -314,6 +315,35 @@ The files in the alignment folder have the following base name structure:
         - `<SampleName>_to_reference.flagstat` number of alignments for each FLAG type
 
 </details>
+
+### FAIR bioHeaders export
+
+With [`--fhr_config`](usage.md#fair-bioheaders-export), each retained assembly stage gets two files under `<sample>/fhr/<stage>/`:
+
+- `.fhr.fasta` contains the assembly with its metadata in the header.
+- `.fhr.yaml` contains the same metadata, including the checksum for the paired FASTA.
+
+For the `Col-0` sample in the usage example, the initial assembly produces:
+
+```text
+Col-0/fhr/initial_assembly/
+    Col-0-initial_assembly.fhr.fasta
+    Col-0-initial_assembly.fhr.yaml
+```
+
+Polished and scaffolded assemblies have their own stage directories, such as `polish_pilon` or `scaffold_hic`.
+RagTag stages use `scaffold_ragtag-<hash>`, where the hash is the SHA-256 of the input assembly path. This keeps results from different scaffolding paths separate.
+
+Sample IDs up to 100 characters can appear directly in paths if they start with a letter or digit and contain only ASCII letters, digits, dots, underscores or hyphens.
+Other IDs, including those starting with the reserved prefix `fhr-encoded-`, appear as `fhr-encoded-` followed by the SHA-256 of the original ID in UTF-8. Use the original ID in the metadata configuration.
+
+The SHA-512/256 checksum covers the uncompressed annotated FASTA, including line endings and all header lines except the root checksum line itself.
+The pipeline verifies the FASTA and validates its YAML before publishing the pair. If a later sample or stage fails validation, earlier pairs may already be in the results directory.
+To check a copy after transfer, run this command from the results directory:
+
+```bash
+bioheaders verify Col-0/fhr/initial_assembly/Col-0-initial_assembly.fhr.fasta
+```
 
 ### Report
 

@@ -1,0 +1,56 @@
+{
+    "publishes verified pairs for distinct retained assemblies": {
+        "content": [
+            [
+                {
+                    "sample": "alpha-hap1",
+                    "stage": "initial_assembly",
+                    "fasta": "alpha-hap1-initial_assembly.fhr.fasta",
+                    "yaml": "alpha-hap1-initial_assembly.fhr.yaml",
+                    "sequence": ">contig1\r\nACGTACGT\r\n"
+                },
+                {
+                    "sample": "alpha-hap1",
+                    "stage": "polish_dorado",
+                    "fasta": "alpha-hap1-polish_dorado.fhr.fasta",
+                    "yaml": "alpha-hap1-polish_dorado.fhr.yaml",
+                    "sequence": ">contig1\r\nACGTACGT\r\n"
+                },
+                {
+                    "sample": "alpha-hap1",
+                    "stage": "scaffold_ragtag-PATH_DIGEST",
+                    "fasta": "alpha-hap1-scaffold_ragtag-PATH_DIGEST.fhr.fasta",
+                    "yaml": "alpha-hap1-scaffold_ragtag-PATH_DIGEST.fhr.yaml",
+                    "sequence": ">contig1\r\nACGTACGT\r\n"
+                },
+                {
+                    "sample": "alpha-hap1",
+                    "stage": "scaffold_ragtag-PATH_DIGEST",
+                    "fasta": "alpha-hap1-scaffold_ragtag-PATH_DIGEST.fhr.fasta",
+                    "yaml": "alpha-hap1-scaffold_ragtag-PATH_DIGEST.fhr.yaml",
+                    "sequence": ">scaffold1\nTTTTACGT\n"
+                }
+            ]
+        ],
+        "timestamp": "2026-12-03T09:44:44.556494182",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
+    },
+    "runs no tasks when export is disabled": {
+        "content": [
+            [
+                
+            ],
+            [
+                
+            ]
+        ],
+        "timestamp": "2026-12-03T09:44:34.774872526",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
+    }
+}

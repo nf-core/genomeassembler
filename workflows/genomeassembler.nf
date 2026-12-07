@@ -1,3 +1,4 @@
+include { FHR_EXPORT; loadFhrConfig; fhrRecords } from '../subworkflows/local/fhr/main'
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     IMPORT MODULES / SUBWORKFLOWS / FUNCTIONS
@@ -109,6 +110,11 @@ workflow GENOMEASSEMBLER {
     ch_main_scaffolded = ch_main_polished_branched
         .no_scaffold
         .mix(SCAFFOLD.out.ch_main)
+
+    // Enumerate retained assembly stages for optional FHR export.
+    def fhr_config = params.fhr_config ? loadFhrConfig(params.fhr_config) : null
+    ch_fhr_records = fhrRecords(ch_main_scaffolded, POLISH.out.retained_assemblies, fhr_config)
+    FHR_EXPORT(ch_fhr_records)
 
     fastplong_jsons = PREPARE.out.fastplong_json_reports
         .map { it -> it[1] }

@@ -172,6 +172,46 @@ To further assist in reproducibility, you can use share and reuse [parameter fil
 > [!TIP]
 > If you wish to share such profile (such as upload as supplementary material for academic publications), make sure to NOT include cluster specific paths to files, nor institutional specific profiles.
 
+## FAIR bioHeaders export
+
+When sharing an assembly, use `--fhr_config fhr_config.json` to keep its provenance with the sequence.
+Each retained assembly stage gets a FASTA with a FAIR bioHeaders Reference Genome (FHR) header and a separate YAML copy of the metadata.
+The header identifies the organism, assembly version and authors. Its checksum lets a recipient verify the annotated FASTA after transfer.
+
+### Metadata configuration
+
+Save the JSON below as `fhr_config.json`, or start from the [example file](../assets/fhr_config.example.json).
+Put shared fields in `defaults` and add an entry under `samples` for each `sample` in your samplesheet.
+Here, `Col-0` is the samplesheet ID.
+
+```json
+{
+  "defaults": {
+    "schema": "https://w3id.org/fair-bioheaders/fhr/v0.4.0",
+    "schemaVersion": "2.0",
+    "version": "1.0",
+    "metadataAuthor": [{ "name": "Example curation team" }],
+    "assemblyAuthor": [{ "name": "Example assembly team" }],
+    "masking": "not-masked"
+  },
+  "samples": {
+    "Col-0": {
+      "genome": "Col-0 assembly",
+      "taxon": {
+        "name": "Arabidopsis thaliana",
+        "uri": "https://identifiers.org/taxonomy:3702"
+      }
+    }
+  }
+}
+```
+
+Sample fields override the defaults. If you override an author list or the `taxon` object, supply the whole list or object.
+Leave out `dateCreated` and `checksum`. The pipeline records the date of export (America/Detroit) and computes a checksum for each annotated FASTA.
+Only include assembly statistics (`vitalStats`) or a sequence collection identifier (`seqcol_id`) if they apply to every stage exported for that sample.
+
+See [FAIR bioHeaders output](output.md#fair-bioheaders-export) for filenames and checksum coverage.
+
 ## Core Nextflow arguments
 
 > [!NOTE]

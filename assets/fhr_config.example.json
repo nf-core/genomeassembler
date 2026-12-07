@@ -1,0 +1,19 @@
+{
+    "defaults": {
+        "schema": "https://w3id.org/fair-bioheaders/fhr/v0.4.0",
+        "schemaVersion": "2.0",
+        "version": "1.0",
+        "metadataAuthor": [{ "name": "Example curation team" }],
+        "assemblyAuthor": [{ "name": "Example assembly team" }],
+        "masking": "not-masked"
+    },
+    "samples": {
+        "Col-0": {
+            "genome": "Col-0 assembly",
+            "taxon": {
+                "name": "Arabidopsis thaliana",
+                "uri": "https://identifiers.org/taxonomy:3702"
+            }
+        }
+    }
+}
