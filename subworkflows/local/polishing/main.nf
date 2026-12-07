@@ -35,8 +35,10 @@ workflow POLISH {
     polish_merqury_reports = POLISH_MEDAKA.out.merqury_report_files
         .mix(POLISH_DORADO.out.merqury_report_files)
 
-    ch_main_polish_pilon = POLISH_MEDAKA.out.ch_main
+    ch_ont_polished = POLISH_MEDAKA.out.ch_main
         .mix(POLISH_DORADO.out.ch_main)
+
+    ch_main_polish_pilon = ch_ont_polished
         .mix(ch_main_polish.no_ont_polish)
 
     /*
@@ -73,6 +75,8 @@ workflow POLISH {
 
     emit:
     ch_main = ch_out
+    // Pilon replaces meta.polished; FHR also needs the preceding ONT assembly.
+    retained_assemblies = ch_ont_polished
     polish_busco_reports
     polish_quast_reports
     polish_merqury_reports

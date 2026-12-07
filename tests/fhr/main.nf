@@ -1,4 +1,4 @@
-include { FHR_EXPORT ; assemblyOutputs ; fhrRecord } from '../../subworkflows/local/fhr/main'
+include { FHR_EXPORT ; fhrRecords } from '../../subworkflows/local/fhr/main'
 
 workflow TEST_FHR_EXPORT {
     take:
@@ -6,9 +6,9 @@ workflow TEST_FHR_EXPORT {
 
     main:
     def fixtures = java.nio.file.Files.createTempDirectory(file(params.outdir).parent, 'fhr-fixtures-')
-    def plain = fixtures.resolve('assembly.fa')
+    def plain = fixtures.resolve(mode == 'spaces' ? 'assembly input.fa' : 'assembly.fa')
     plain.text = '>contig1\r\nACGTACGT\r\n'
-    def compressed = fixtures.resolve('assembly.fa.gz')
+    def compressed = fixtures.resolve(mode == 'spaces' ? 'assembly input.fa.gz' : 'assembly.fa.gz')
     compressed.withOutputStream { raw ->
         new java.util.zip.GZIPOutputStream(raw).withCloseable { gzip -> gzip.write(plain.bytes) }
     }
@@ -22,9 +22,19 @@ workflow TEST_FHR_EXPORT {
 
     def meta = [id: 'alpha-hap1', source_sample: 'alpha', strategy: 'single', assembler_hifi: 'hifiasm', assembly: plain, polished: [polished_dorado: compressed], scaffolds: [ragtag: compressed]]
     def alternate_meta = meta + [scaffolds: [ragtag: alternate]]
-    assemblies = mode == 'disabled'
-        ? channel.empty()
-        : channel.of(meta, alternate_meta, meta).flatMap { row -> assemblyOutputs(row) }.map { row, stage, assembly, subdir -> fhrRecord(row, stage, assembly, config) }
+    final_assemblies = channel.of([meta: meta], [meta: alternate_meta], [meta: meta])
+    ont_polished = channel.empty()
+    if (mode == 'combined_polishing') {
+        def medaka = fixtures.resolve('medaka.fa')
+        medaka.text = '>medaka1\nAACCGGTT\n'
+        def pilon = fixtures.resolve('pilon.fa')
+        pilon.text = '>pilon1\nAACCGGTA\n'
+        def medaka_meta = meta + [polish: 'medaka+pilon', polished: [medaka: medaka], scaffolds: [:]]
+        def pilon_meta = medaka_meta + [polished: [pilon: pilon]]
+        ont_polished = channel.of([meta: medaka_meta])
+        final_assemblies = channel.of([meta: pilon_meta])
+    }
+    assemblies = fhrRecords(final_assemblies, ont_polished, mode == 'disabled' ? null : config)
     FHR_EXPORT(assemblies)
 
     emit:

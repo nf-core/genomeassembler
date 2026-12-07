@@ -64,6 +64,14 @@ def loadFhrConfig(path) {
     return config
 }
 
+def fhrRecords(final_assemblies, ont_polished, config) {
+    return config
+        ? final_assemblies.mix(ont_polished)
+            .flatMap { row -> assemblyOutputs(row.meta) }
+            .map { meta, stage, assembly, _subdir -> fhrRecord(meta, stage, assembly, config) }
+        : channel.empty()
+}
+
 def fhrRecord(meta, stage, assembly, config) {
     // RagTag can run once per upstream scaffold path. Keep each result while
     // giving repeat records for the same path the same export identity.
