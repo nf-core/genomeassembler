@@ -41,7 +41,7 @@ nextflow_workflow {
             assert counts == [1_000, 1_000]
             // Both mates have the same read count. Their raw Q30 counts distinguish their order.
             def q30 = before*.q30_bases
-            assert q30 == [95_562, 94_005]
+            assert snapshot(q30).match()
             def retained = report.read1_after_filtering.total_reads
             def reverseRetained = report.read2_after_filtering.total_reads
             assert retained in 1..1_000
