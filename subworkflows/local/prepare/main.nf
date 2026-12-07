@@ -216,6 +216,8 @@ workflow PREPARE {
                     ]
             ]
         }
+        // Supplied assemblies may have no long reads or fastplong report.
+        .mix(ch_main_prepared.filter { it.meta.assembly && !it.meta.ontreads && !it.meta.hifireads })
         // branch this channel for jellyfish
         .branch {
             it ->
@@ -241,6 +243,6 @@ workflow PREPARE {
     fastplong_json_reports
     fastp_json_reports      = SHORTREADS.out.fastp_json
     meryl_kmers
-    genomescope_summary     = JELLYFISH.out.genomescope_summary
-    genomescope_plot        = JELLYFISH.out.genomescope_plot
+    genomescope_summary
+    genomescope_plot
 }
