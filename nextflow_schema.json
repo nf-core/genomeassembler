@@ -34,7 +34,7 @@
                     "format": "file-path",
                     "exists": true,
                     "mimetype": "application/json",
-                    "description": "FHR metadata config JSON with defaults and per-sample overrides. Enables validated YAML and annotated FASTA exports."
+                    "description": "Path to a JSON file with shared and per-sample assembly metadata. Supply it to export an annotated FASTA and matching YAML for each retained assembly stage."
                 },
                 "email": {
                     "type": "string",

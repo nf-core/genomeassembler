@@ -318,44 +318,32 @@ The files in the alignment folder have the following base name structure:
 
 ### FAIR bioHeaders export
 
-Enable optional FHR export with `--fhr_config`; see [metadata configuration](usage.md#fair-bioheaders-export).
+With [`--fhr_config`](usage.md#fair-bioheaders-export), each retained assembly stage gets two files under `<sample>/fhr/<stage>/`:
 
-For each sample and retained stage:
+- `.fhr.fasta` contains the assembly with its metadata in the header.
+- `.fhr.yaml` contains the same metadata, including the checksum for the paired FASTA.
+
+For the `Col-0` sample in the usage example, the initial assembly produces:
 
 ```text
-results/individual/fhr/initial_assembly/
-    individual-initial_assembly.fhr.yaml
-    individual-initial_assembly.fhr.fasta
+Col-0/fhr/initial_assembly/
+    Col-0-initial_assembly.fhr.fasta
+    Col-0-initial_assembly.fhr.yaml
 ```
 
-Other stages use `polish_pilon`, `polish_medaka`, `polish_dorado`,
-`scaffold_hic`, `scaffold_ragtag`, `scaffold_longstitch` and `scaffold_links`
-when those outputs remain in the final assembly metadata. If a phasing
-integration supplies derived records, they use the derived sample directory.
-Stage IDs follow the existing genomeqc manifest's naming.
+Polished and scaffolded assemblies have their own stage directories, such as `polish_pilon` or `scaffold_hic`.
+RagTag stages use `scaffold_ragtag-<hash>`, where the hash is the SHA-256 of the input assembly path. This keeps results from different scaffolding paths separate.
 
-Repeated export records sharing a sample and stage identity are deduplicated. RagTag can produce different results from different upstream scaffold paths, so its export stage is `scaffold_ragtag-<SHA-256 of the assembly path>`. Every distinct RagTag path is exported; repeats of the same path share an export identity. Path digests depend on the input path, not sequence contents.
-Ordinary alphanumeric sample IDs retain their names. IDs containing punctuation
-outside letters, digits, dot, underscore and hyphen (or starting with a non-alphanumeric
-character), and IDs longer than 100 characters, are encoded as `fhr-encoded-` followed by the SHA-256 digest of their UTF-8 bytes. This keeps filenames bounded even after stage names and extensions are appended.
-The prefix is reserved: literal IDs starting with it are also encoded, preventing
-collisions. Metadata config keys always use the original samplesheet ID; output
-directories and filenames use the encoded ID when needed.
+Sample IDs up to 100 characters can appear directly in paths if they start with a letter or digit and contain only ASCII letters, digits, dots, underscores or hyphens.
+Other IDs, including those starting with the reserved prefix `fhr-encoded-`, appear as `fhr-encoded-` followed by the SHA-256 of the original ID in UTF-8. Use the original ID in the metadata configuration.
 
-Compressed FASTA is decompressed without reformatting sequence bytes. The
-combine module attaches metadata and calculates the SHA-512/256 checksum. The
-verify module checks the header and checksum before conversion to YAML. The
-validate module checks the YAML before the pair is published.
-Only validated YAML and annotated FASTA are published. The original pipeline
-assembly is retained unchanged. Intermediates and validation logs stay in the
-Nextflow work directory; converter versions join the pipeline version report.
+The SHA-512/256 checksum covers the uncompressed annotated FASTA, including line endings and all header lines except the root checksum line itself.
+The pipeline verifies the FASTA and validates its YAML before publishing the pair. If a later sample or stage fails validation, earlier pairs may already be in the results directory.
+To check a copy after transfer, run this command from the results directory:
 
-The YAML checksum refers to the **paired annotated FASTA**, excluding its root
-checksum header line. It is not a checksum of the original compressed assembly
-or of sequence letters alone. Existing FHR header lines are replaced by the
-converter; all other sequence-file bytes are preserved. An invalid config or
-metadata record fails the run. Outputs from other successful records may already
-have been published; run failure does not roll back published files.
+```bash
+bioheaders verify Col-0/fhr/initial_assembly/Col-0-initial_assembly.fhr.fasta
+```
 
 ### Report
 

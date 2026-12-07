@@ -9,6 +9,7 @@ codenamegenerator.com stopped working. Codenames from now on will be song titles
 
 ### `Added`
 
+- [#250](https://github.com/nf-core/genomeassembler/pull/250) Add optional FAIR bioHeaders export for assembly FASTA files and their metadata.
 - [#233](https://github.com/nf-core/genomeassembler/pull/233) Updated. `tower.yml`
 
 ### `Fixed`

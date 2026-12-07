@@ -116,6 +116,12 @@
 
   > “Picard Toolkit.” 2019. Broad Institute, GitHub Repository. https://broadinstitute.github.io/picard/; Broad Institute
 
+### Assembly metadata export
+
+- [fair-bioheaders](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Tools)
+
+  > Wright A, Wilkinson MD, Mungall C, et al. (2024). FAIR Header Reference genome: a TRUSTworthy standard. Briefings in Bioinformatics, 25(3), bbae122. https://doi.org/10.1093/bib/bbae122
+
 ## Software packaging/containerisation tools
 
 - [Anaconda](https://anaconda.com)

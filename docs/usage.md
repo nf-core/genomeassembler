@@ -174,23 +174,15 @@ To further assist in reproducibility, you can use share and reuse [parameter fil
 
 ## FAIR bioHeaders export
 
-Pass `--fhr_config fhr_config.json` to create FHR YAML for each retained assembly
-stage. This branch does not add phased assembly generation; export of both
-haplotypes depends on the separate phasing integration supplying those records. Without that
-parameter, no FHR tasks run.
-
-Export uses the nf-core `fairbioheaders/combine`, `verify`, `convert` and
-`validate` modules with fair-bioheaders **0.9.0** and the FHR **2.0** contract.
-All four modules and the `htslib/bgziptabix` decompression module are pinned to merged revisions from nf-core/modules `master`.
-The finalization step supplies the published filenames independently of the
-convert module’s intermediate output prefix.
-Update legacy schema-1 configuration to the schema URL and version below.
+When sharing an assembly, use `--fhr_config fhr_config.json` to keep its provenance with the sequence.
+Each retained assembly stage gets a FASTA with a FAIR bioHeaders Reference Genome (FHR) header and a separate YAML copy of the metadata.
+The header identifies the organism, assembly version and authors. Its checksum lets a recipient verify the annotated FASTA after transfer.
 
 ### Metadata configuration
 
-Copy `assets/fhr_config.example.json` to `fhr_config.json` and replace the marked
-values. The input is JSON; the generated FHR sidecar is YAML. Keeping the config
-in JSON lets Nextflow load metadata natively without another parsing dependency.
+Save the JSON below as `fhr_config.json`, or start from the [example file](../assets/fhr_config.example.json).
+Put shared fields in `defaults` and add an entry under `samples` for each `sample` in your samplesheet.
+Here, `Col-0` is the samplesheet ID.
 
 ```json
 {
@@ -198,75 +190,27 @@ in JSON lets Nextflow load metadata natively without another parsing dependency.
     "schema": "https://w3id.org/fair-bioheaders/fhr/v0.4.0",
     "schemaVersion": "2.0",
     "version": "1.0",
-    "metadataAuthor": [{ "name": "Your metadata author" }],
-    "assemblyAuthor": [{ "name": "Your assembly author" }],
+    "metadataAuthor": [{ "name": "Example curation team" }],
+    "assemblyAuthor": [{ "name": "Example assembly team" }],
     "masking": "not-masked"
   },
   "samples": {
-    "individual": {
-      "genome": "Your assembly name",
+    "Col-0": {
+      "genome": "Col-0 assembly",
       "taxon": {
-        "name": "Your organism name",
-        "uri": "https://identifiers.org/taxonomy:YOUR_TAXON_ID"
+        "name": "Arabidopsis thaliana",
+        "uri": "https://identifiers.org/taxonomy:3702"
       }
     }
   }
 }
 ```
 
-These are example values, not inferred provenance. Use the actual masking state. `dateCreated` is generated from the current date
-in America/Detroit when the record is created, replacing any supplied date. Every sample must have an entry in `samples`;
-keys match samplesheet IDs. Metadata is `defaults` plus the sample object, with
-sample values taking priority. The merge replaces whole top-level fields, so an
-overridden `taxon` object or author list must be complete. All FHR fields are
-accepted; the converter rejects unknown or invalid fields using its bundled
-schema. `defaults` and `samples` are the only envelope keys.
+Sample fields override the defaults. If you override an author list or the `taxon` object, supply the whole list or object.
+Leave out `dateCreated` and `checksum`. The pipeline records the date of export (America/Detroit) and computes a checksum for each annotated FASTA.
+Only include assembly statistics (`vitalStats`) or a sequence collection identifier (`seqcol_id`) if they apply to every stage exported for that sample.
 
-Required metadata includes `schema`, `schemaVersion`, `genome`, `taxon`,
-`version`, `metadataAuthor`, `assemblyAuthor` and `masking`.
-`dateCreated` and `checksum` are calculated automatically.
-Do not supply `checksum`: attachment calculates the real value. If supplied,
-it is replaced. Optional accession, author URIs, software provenance, funding,
-SeqCol IDs and other FHR fields may be added when known. Software versions and
-SeqCol identity are not guessed. Omit assembly-specific `vitalStats` and
-`seqcol_id` when a shared config covers stages whose sequences differ; supplied
-values are preserved and are not verified against the assembly.
-
-The export helpers support derived records supplied by a future phasing integration:
-`individual-hap1` and `individual-hap2` inherit the
-`individual` entry. Add explicit derived sample entries to override each
-haplotype's metadata. A derived entry replaces the source entry and is merged
-with shared defaults.
-
-### Execution
-
-The nf-core modules select their published containers or pinned Conda environment
-through the pipeline profile.
-
-```bash
-nextflow run . -profile docker --input samplesheet.csv --outdir results \
-    --fhr_config fhr_config.json
-```
-
-For native execution, install fair-bioheaders 0.9.0 on every worker.
-
-### Testing FHR export
-
-The standard nf-core CI runs the FHR export tests with nf-test. To run them
-locally with Docker:
-
-```bash
-nf-test test tests/fhr/main.nf.test --profile +docker
-```
-
-The tests exercise the export subworkflow with synthetic assemblies. They check
-plain and compressed input, CRLF byte preservation, matching FASTA/YAML
-checksums, deduplication, distinct RagTag paths, source-sample metadata
-inheritance, invalid metadata and disabled export.
-
-Export tasks request a 6 GB minimum and, after decompression, at least 12 times
-the FASTA byte size. Memory scales with the retry attempt. Representative
-large-genome validation is still outstanding.
+See [FAIR bioHeaders output](output.md#fair-bioheaders-export) for filenames and checksum coverage.
 
 ## Core Nextflow arguments
 
