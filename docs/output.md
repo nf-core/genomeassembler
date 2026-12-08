@@ -41,7 +41,7 @@ The outputs from all read preparation steps are emitted into `<SampleName>/reads
 #### Long reads
 
 If the ONT basecalls are scattered across multiple files, `collect` can be used to collect those into a single file.
-[fastplong](https://github.com/OpenGene/fastplong) is a tool for QC and preprocessing of long-reads.
+Read trimming and filtering can be performed with [fastplong](https://github.com/OpenGene/fastplong) or [chopper](https://github.com/wdecoster/chopper/).
 [genomescope](https://github.com/tbenavi1/genomescope2.0) estimates genome size and ploidy from the k-mer spectrum computed by [jellyfish](https://github.com/gmarcais/Jellyfish).
 
 <details markdown="1">
@@ -49,6 +49,9 @@ If the ONT basecalls are scattered across multiple files, `collect` can be used 
 
 - `<SampleName>/`
   - `reads/`
+    - `chopper/`: output from chopper, fastq.gz.
+      - `ont/`: fastplong output for ONT reads
+      - `hifi/`: fastplong output for HiFi reads
     - `collect/`: single fastq.gz files per sample
     - `fastplong/`: output from fastplong, fastq.gz and report in json and html format.
       - `ont/`: fastplong output for ONT reads
