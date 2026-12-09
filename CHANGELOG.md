@@ -11,7 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [#262](https://github.com/nf-core/genomeassembler/pull/262) Updated to nf-core template version 4.2.1
 
+- [#266](https://github.com/nf-core/genomeassembler/pull/266) Added the `trimmer` parameter / samplesheet field, allowing selection of either `fastplong` or `chopper`. The trimming / filtering step can also be skipped by setting `trimmer = "none"`.
+
 ### `Fixed`
+
+### `Changed`
+
+- [#266](https://github.com/nf-core/genomeassembler/pull/266) Replaced the `fastplong_ont_args` / `fastplong_hifi_args` parameters / samplesheet fields by `trimmer_ont_args` / `trimmer_hifi_args` by the parameters / samplesheet fields respectively.
+
+- [#266](https://github.com/nf-core/genomeassembler/pull/266) Changed typed of the `genome_size` parameter / samplesheet field from `string` to `integer`.
 
 ### `Dependencies`
 

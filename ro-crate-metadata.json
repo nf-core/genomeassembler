@@ -437,21 +437,21 @@
         {
             "@id": "https://orcid.org/0000-0001-6104-9260",
             "@type": "Person",
-            "name": "Júlia Mir Pedrol",
+            "name": "J\u00falia Mir Pedrol",
             "url": "https://github.com/mirpedrol"
         },
         {
             "@id": "https://orcid.org/0009-0000-0202-2703",
             "@type": "Person",
-            "affiliation": "Univ Rennes, CNRS, IGDR (Institut de Génétique et Développement de Rennes) - UMR6290, F-35000 Rennes, France",
+            "affiliation": "Univ Rennes, CNRS, IGDR (Institut de G\u00e9n\u00e9tique et D\u00e9veloppement de Rennes) - UMR6290, F-35000 Rennes, France",
             "email": "louislenezet@gmail.com",
-            "name": "Louis Le Nézet",
+            "name": "Louis Le N\u00e9zet",
             "url": "https://github.com/louislenezet"
         },
         {
             "@id": "https://orcid.org/0000-0001-5585-6277",
             "@type": "Person",
-            "affiliation": "Leibniz Institute for Natural Product Research and Infection Biology - Hans Knöll Institute, Jena, Germany; Max Planck Institute for Evolutionary Anthropology, Leipzig, Germany",
+            "affiliation": "Leibniz Institute for Natural Product Research and Infection Biology - Hans Kn\u00f6ll Institute, Jena, Germany; Max Planck Institute for Evolutionary Anthropology, Leipzig, Germany",
             "email": "jfy133@gmail.com",
             "name": "James A. Fellows Yates",
             "url": "https://github.com/jfy133"
